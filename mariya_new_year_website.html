@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year Mariya</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden; color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse at 50% 115%, #562080 0%, #241044 42%, #090719 100%);
+  }
+  body::before, body::after {
+    content: ""; position: fixed; inset: -50%; pointer-events: none;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 28% 72%, #fff, transparent 60%),
+      radial-gradient(2px 2px at 74% 25%, #f8dfff, transparent 60%),
+      radial-gradient(1px 1px at 83% 63%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 51% 48%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 65% 84%, #fff, transparent 60%);
+    background-size: 310px 260px; opacity: .75; animation: drift 55s linear infinite;
+  }
+  body::after { transform: rotate(24deg); opacity: .35; animation-duration: 80s; }
+  @keyframes drift { to { transform: translate3d(90px, -70px, 0) rotate(8deg); } }
+  .screen {
+    position: absolute; inset: 0; display: grid; place-items: center; padding: 28px;
+    text-align: center; opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity .8s ease, transform .8s ease, visibility .8s;
+  }
+  .screen.active { opacity: 1; visibility: visible; transform: translateY(0); }
+  .content { width: min(900px, 100%); }
+  h1 {
+    margin: 0; color: #ffe7a3; font-size: clamp(2.3rem, 7vw, 5.8rem);
+    line-height: 1.12; text-shadow: 0 0 12px #e7a8ff, 0 0 35px #b65cff, 0 0 70px #8a35c9;
+    animation: glow 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes glow { to { text-shadow: 0 0 18px #ffe9b4, 0 0 48px #d77cff, 0 0 85px #9c42ed; } }
+  .message {
+    margin: 22px auto 0; max-width: 780px; color: #fff2d7;
+    font-size: clamp(1.2rem, 3vw, 2rem); line-height: 1.65;
+    text-shadow: 0 0 18px rgba(226,164,255,.5); overflow-wrap: anywhere;
+  }
+  .cursor { display: inline-block; width: .08em; height: 1em; background: #ffe7a3; margin-left: 4px; vertical-align: -.12em; animation: blink .7s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .question {
+    font-size: clamp(1.55rem, 4vw, 3rem); line-height: 1.4; color: #fff0c9;
+    text-shadow: 0 0 20px #c26cff, 0 0 42px #8c3bd1; margin: 0 auto 34px; max-width: 850px;
+  }
+  .buttons { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  button {
+    border: 1px solid rgba(255,225,165,.85); border-radius: 999px; padding: 14px 38px;
+    color: #2a1240; background: linear-gradient(135deg, #ffe9ae, #e6a8ff);
+    font-size: 1.15rem; font-weight: bold; cursor: pointer; min-width: 120px;
+    box-shadow: 0 0 22px rgba(214,145,255,.35); transition: transform .2s, box-shadow .2s;
+  }
+  button:hover, button:focus-visible { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 32px rgba(255,218,155,.7); outline: none; }
+  .result { font-size: clamp(1.5rem, 4vw, 2.7rem); line-height: 1.55; color: #fff0d2; text-shadow: 0 0 18px #c16bff; }
+  .result-card {
+    padding: clamp(24px, 5vw, 52px); border: 1px solid rgba(255,220,170,.45);
+    border-radius: 26px; background: rgba(22, 10, 43, .58); backdrop-filter: blur(8px);
+    box-shadow: 0 0 50px rgba(151,65,211,.22);
+  }
+  @media (max-width: 520px) { .screen { padding: 22px; } .buttons { gap: 12px; } button { flex: 1; } }
+</style>
+</head>
+<body>
+<section class="screen active" id="opening">
+  <div class="content"><h1>HAPPY NEW YEAR MARIYAAAAAAAA!!!!!!</h1></div>
+</section>
+<section class="screen" id="intro">
+  <div class="content"><div class="message"><span id="typed"></span><span class="cursor" id="cursor"></span></div></div>
+</section>
+<section class="screen" id="question-screen">
+  <div class="content">
+    <p class="question">Will you stay with Ankur in 2027 or distance him?</p>
+    <div class="buttons">
+      <button type="button" id="yes">STAY</button>
+      <button type="button" id="no">DISTANCE</button>
+    </div>
+  </div>
+</section>
+<section class="screen" id="answer-screen">
+  <div class="content result-card"><div class="result" id="answer" aria-live="polite"></div></div>
+</section>
+<section class="screen" id="personal-screen">
+  <div class="content"><div class="message"><span id="personal-typed"></span><span class="cursor" id="personal-cursor"></span></div></div>
+</section>
+<script>
+  const personalText = "Nehh aar besi blchi na, ektu besi besi bola hoye jbe😪, emnitei esb tr out of expectations e royeche😂.... Just ektai jinis bolbo- If u ever fall in a situation jkhne tr external help dorkar I will always be present for u🤞🏻";
+  const introText = "Ami jni tui bhbis o ni erkm ekta type of thing tui pbi j, but but u know right u are dealing with ANKUR after all😤😁";
+  const screens = ["opening", "intro", "question-screen", "answer-screen"];
+  const show = id => {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  };
+  let typedOnce = false;
+  function typeIntro() {
+    if (typedOnce) return;
+    typedOnce = true;
+    const target = document.getElementById("typed");
+    const cursor = document.getElementById("cursor");
+    let i = 0;
+    const timer = setInterval(() => {
+      target.textContent += introText.charAt(i++);
+      if (i >= introText.length) {
+        clearInterval(timer);
+        cursor.style.display = "none";
+        setTimeout(() => show("question-screen"), 1400);
+      }
+    }, 48);
+  }
+  setTimeout(() => { show("intro"); typeIntro(); }, 2600);
+  function typePersonalMessage() {
+    const target = document.getElementById("personal-typed");
+    const cursor = document.getElementById("personal-cursor");
+    target.textContent = "";
+    cursor.style.display = "inline-block";
+    let i = 0;
+    const timer = setInterval(() => {
+      target.textContent += personalText.charAt(i++);
+      if (i >= personalText.length) {
+        clearInterval(timer);
+        cursor.style.display = "none";
+      }
+    }, 42);
+  }
+  function showAnswer(message) {
+    document.getElementById("answer").textContent = message;
+    show("answer-screen");
+    setTimeout(() => {
+      show("personal-screen");
+      typePersonalMessage();
+    }, 2800);
+  }
+  document.getElementById("yes").addEventListener("click", () => {
+    showAnswer("My Homegurllllllll😄😄");
+  });
+  document.getElementById("no").addEventListener("click", () => {
+    showAnswer("Jisko jis raastein pe chalna hai wo chale, ek vakt aayega jab samjhogi tum meri baat, paar aage dhundogi mujhe toh phirbhi nhi milega tumhe Mera saath🙃");
+  });
+</script>
+</body>
+</html>
